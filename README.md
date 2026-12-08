@@ -39,7 +39,7 @@ flowchart LR
 ## Quick start
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/Aman9422/prometheus-grafana-monitoring.git
 cd prometheus-grafana-monitoring
 cp .env.example .env        # PowerShell: Copy-Item .env.example .env
 # edit .env and set GRAFANA_ADMIN_PASSWORD (avoid the $ character)
