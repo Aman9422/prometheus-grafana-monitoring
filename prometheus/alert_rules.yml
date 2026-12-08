@@ -1,0 +1,40 @@
+groups:
+  - name: node-alerts
+    rules:
+      - alert: NodeExporterDown
+        expr: up{job="node"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Node Exporter {{ $labels.instance }} is down"
+          description: "Prometheus has been unable to scrape {{ $labels.instance }} for more than 1 minute."
+
+      - alert: HighCpuUtilization
+        expr: 100 - (avg(rate(node_cpu_seconds_total{job="node", mode="idle"}[1m])) * 100) > 80
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU utilization above 80%"
+          description: "Average CPU utilization is {{ $value | printf \"%.1f\" }}%."
+
+      - alert: HighMemoryUtilization
+        expr: (1 - (node_memory_MemAvailable_bytes{job="node"} / node_memory_MemTotal_bytes{job="node"})) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Memory utilization above 85%"
+          description: "Memory utilization is {{ $value | printf \"%.1f\" }}%."
+
+      - alert: DiskUsageHigh
+        expr: |
+          100 * (1 - node_filesystem_avail_bytes{job="node", mountpoint=~"/mnt/host/c|/mnt/docker-desktop-disk"}
+                   / node_filesystem_size_bytes{job="node", mountpoint=~"/mnt/host/c|/mnt/docker-desktop-disk"}) > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disk usage above 90% on {{ $labels.mountpoint }}"
+          description: "{{ $labels.mountpoint }} is {{ $value | printf \"%.1f\" }}% full."
