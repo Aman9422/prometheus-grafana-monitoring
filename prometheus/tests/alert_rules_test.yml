@@ -1,0 +1,50 @@
+rule_files:
+  - ../alert_rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  - name: memory above 85 percent fires after 5 minutes
+    interval: 1m
+    input_series:
+      - series: 'node_memory_MemAvailable_bytes{job="node",instance="node-exporter:9100"}'
+        values: '1000000000x20'
+      - series: 'node_memory_MemTotal_bytes{job="node",instance="node-exporter:9100"}'
+        values: '8000000000x20'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: HighMemoryUtilization
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: HighMemoryUtilization
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: node
+              instance: node-exporter:9100
+            exp_annotations:
+              summary: "Memory utilization above 85%"
+              description: "Memory utilization is 87.5%."
+
+  - name: disk above 90 percent fires after 5 minutes
+    interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{job="node",instance="node-exporter:9100",mountpoint="/mnt/host/c"}'
+        values: '5000000000x20'
+      - series: 'node_filesystem_size_bytes{job="node",instance="node-exporter:9100",mountpoint="/mnt/host/c"}'
+        values: '100000000000x20'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: DiskUsageHigh
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: DiskUsageHigh
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: node
+              instance: node-exporter:9100
+              mountpoint: /mnt/host/c
+            exp_annotations:
+              summary: "Disk usage above 90% on /mnt/host/c"
+              description: "/mnt/host/c is 95.0% full."
