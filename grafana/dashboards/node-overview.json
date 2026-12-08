@@ -449,12 +449,12 @@
                 "0": {
                   "color": "dark-red",
                   "index": 1,
-                  "text": "down"
+                  "text": "DOWN"
                 },
                 "1": {
                   "color": "dark-green",
                   "index": 0,
-                  "text": "up"
+                  "text": "UP"
                 }
               },
               "type": "value"
